@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>视频转 GIF</title>
+<style>
+  :root{
+    --bg:#0b0d14;
+    --card:rgba(255,255,255,.045);
+    --bd:rgba(255,255,255,.09);
+    --tx:#e8eaf2;
+    --tx2:#98a0b5;
+    --ac:#7c5cff;
+    --ac2:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 520px at 15% -12%, #1c2044 0%, transparent 60%),
+      radial-gradient(900px 480px at 105% 0%, #0c2b34 0%, transparent 55%),
+      var(--bg);
+    color:var(--tx);
+    font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+  .head{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+  .logo{
+    width:44px;height:44px;border-radius:13px;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--ac),var(--ac2));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:13px;letter-spacing:.5px;color:#fff;
+    box-shadow:0 8px 24px rgba(124,92,255,.35);
+  }
+  h1{margin:0;font-size:20px;font-weight:650;letter-spacing:.3px}
+  .sub{margin:2px 0 0;color:var(--tx2);font-size:12.5px}
+  .grid{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.15fr);gap:18px;align-items:start}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{
+    background:var(--card);border:1px solid var(--bd);border-radius:16px;
+    padding:18px;margin-bottom:18px;backdrop-filter:blur(6px);
+  }
+  .card h2{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--tx2);letter-spacing:.6px}
+  /* 上传区 */
+  #drop{
+    border:1.5px dashed rgba(255,255,255,.18);cursor:pointer;
+    transition:.18s;text-align:center;padding:30px 18px;
+  }
+  #drop:hover,#drop.over{border-color:var(--ac);background:rgba(124,92,255,.09)}
+  .drop-icon{
+    width:46px;height:46px;margin:0 auto 12px;border-radius:50%;
+    background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;
+    font-size:24px;color:var(--ac2);line-height:1;
+  }
+  .hint{color:var(--tx2);font-size:12px;margin-top:6px}
+  /* 表单 */
+  .row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .row label{flex:0 0 78px;color:var(--tx2);font-size:12.5px}
+  .ctrl{flex:1;display:flex;align-items:center;gap:6px}
+  input[type=number],select{
+    background:rgba(0,0,0,.32);border:1px solid var(--bd);color:var(--tx);
+    border-radius:9px;padding:7px 10px;font:inherit;width:100%;outline:none;
+  }
+  input[type=number]:focus,select:focus{border-color:var(--ac)}
+  .unit{color:var(--tx2);font-size:12px;white-space:nowrap}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;flex:1;height:4px;border-radius:3px;
+    background:linear-gradient(90deg,var(--ac),var(--ac2));outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+    background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px 88px}
+  .chip{
+    background:rgba(255,255,255,.06);border:1px solid var(--bd);color:var(--tx2);
+    border-radius:20px;padding:4px 11px;font-size:12px;cursor:pointer;transition:.15s;
+  }
+  .chip:hover{color:var(--tx);border-color:rgba(255,255,255,.28)}
+  .chip.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
+  .checks{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0 4px;font-size:12.5px;color:var(--tx2)}
+  .checks label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  input[type=checkbox]{accent-color:var(--ac);width:15px;height:15px}
+  .est{margin:12px 0 14px;padding:9px 12px;border-radius:10px;background:rgba(0,0,0,.25);
+       color:var(--tx2);font-size:12px;line-height:1.7}
+  .est b{color:var(--tx);font-weight:600}
+  .warn{color:#ffb454}
+  /* 按钮 */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    background:rgba(255,255,255,.07);border:1px solid var(--bd);color:var(--tx);
+    border-radius:10px;padding:9px 16px;font:inherit;font-size:13px;cursor:pointer;
+    text-decoration:none;transition:.15s;
+  }
+  .btn:hover{background:rgba(255,255,255,.13)}
+  .btn.primary{
+    background:linear-gradient(135deg,var(--ac),var(--ac2));border-color:transparent;
+    color:#fff;font-weight:600;box-shadow:0 6px 18px rgba(124,92,255,.3);
+  }
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed;filter:none}
+  .btn.small{padding:5px 11px;font-size:12px}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap}
+  /* 预览 */
+  .stage{
+    background:#0a0a0f;border:1px solid var(--bd);border-radius:12px;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;min-height:150px;
+  }
+  .stage video,.stage img{max-width:100%;max-height:300px;display:block;object-fit:contain}
+  .meta{margin-top:10px;color:var(--tx2);font-size:12px;line-height:1.7;word-break:break-all}
+  .err{color:#ff7a7a}
+  /* 进度 */
+  .bar{height:6px;border-radius:4px;background:rgba(255,255,255,.09);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:4px;
+         background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .12s linear}
+  /* 文件队列 */
+  .tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;
+       background:rgba(124,92,255,.22);color:#cfc4ff;font-size:11px;font-weight:600}
+  .flist{display:flex;flex-direction:column;gap:6px;max-height:290px;overflow:auto;padding-right:2px}
+  .fitem{display:flex;align-items:center;gap:8px;padding:7px 9px;cursor:pointer;
+         border:1px solid var(--bd);border-radius:10px;background:rgba(0,0,0,.18);transition:.15s}
+  .fitem:hover{border-color:rgba(255,255,255,.25)}
+  .fitem.on{border-color:var(--ac);background:rgba(124,92,255,.14)}
+  .fitem .nm{flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fitem .inf{color:var(--tx2);font-size:11px;white-space:nowrap}
+  .fitem .st{font-size:11px;padding:1px 7px;border-radius:9px;white-space:nowrap;
+             background:rgba(255,255,255,.08);color:var(--tx2)}
+  .fitem .st.ok{background:rgba(34,197,94,.18);color:#7ee2a8}
+  .fitem .st.err{background:rgba(255,90,90,.18);color:#ff9b9b}
+  .fitem .st.run{background:rgba(124,92,255,.28);color:#cfc4ff}
+  .fitem .x{border:0;background:transparent;color:var(--tx2);cursor:pointer;
+            font-size:15px;line-height:1;padding:0 2px}
+  .fitem .x:hover{color:#ff7a7a}
+  /* 结果缩略图 */
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+  .thumb{border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:rgba(0,0,0,.22)}
+  .thumb a.tp{display:block;border:0;padding:0}
+  .thumb img{width:100%;height:112px;object-fit:contain;background:#0a0a0f;display:block}
+  .thumb .tm{padding:6px 8px;font-size:11px;color:var(--tx2);line-height:1.5}
+  .thumb .tm b{display:block;color:var(--tx);font-weight:500;font-size:11.5px;
+               overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .thumb a.dl{display:block;text-align:center;padding:5px;font-size:11.5px;
+              color:#cfc4ff;text-decoration:none;border-top:1px solid var(--bd)}
+  .thumb a.dl:hover{background:rgba(124,92,255,.16)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="logo">GIF</div>
+    <div>
+      <h1>视频转 GIF / 图片</h1>
+      <p class="sub">全程本地处理，不上传任何文件 · 动图与静态图都能导出</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- 左：上传 + 参数 -->
+    <div>
+      <div class="card" id="drop">
+        <div class="drop-icon">+</div>
+        <div>点击选择视频（可多选），或把文件拖进来</div>
+        <div class="hint">支持 MP4 / WebM / MOV 等浏览器能解码的格式 · 批量转换共用同一套参数</div>
+        <input type="file" id="file" accept="video/*" multiple hidden>
+      </div>
+
+      <div class="card" id="listCard" style="display:none">
+        <h2>待转换文件<span class="tag" id="fcount">0</span></h2>
+        <div class="flist" id="flist"></div>
+        <div class="btnrow" style="margin-top:12px">
+          <button class="btn small" id="addBtn">继续添加</button>
+          <button class="btn small" id="clearBtn">清空列表</button>
+        </div>
+      </div>
+
+
+      <div class="card" id="panel" style="display:none">
+        <h2>参数设置</h2>
+
+        <div class="row">
+          <label>输出格式</label>
+          <div class="ctrl">
+            <select id="fmt">
+              <option value="gif">GIF 动图</option>
+              <option value="png">静态图片 · PNG（无损全彩）</option>
+              <option value="jpg">静态图片 · JPG（体积更小）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <label>输出尺寸</label>
+          <div class="ctrl">
+            <input type="number" id="long" value="1000" min="64" max="1600" step="2">
+            <span class="unit">px（长边）</span>
+          </div>
+        </div>
+        <div class="chips" id="chips">
+          <button class="chip" data-l="0">原尺寸</button>
+          <button class="chip" data-l="1080">1080</button>
+          <button class="chip" data-l="1000">1000</button>
+          <button class="chip" data-l="640">640</button>
+          <button class="chip" data-l="480">480</button>
+          <button class="chip" data-l="360">360</button>
+        </div>
+
+        <div class="row" id="stillRow" style="display:none">
+          <label>取帧时刻</label>
+          <div class="ctrl">
+            <input type="number" id="still" step="0.1" min="0" value="0">
+            <span class="unit">秒</span>
+            <button class="btn small" id="nowBtn">当前画面</button>
+          </div>
+        </div>
+        <div class="row" id="qualityRow" style="display:none">
+          <label>JPG 质量</label>
+          <div class="ctrl">
+            <input type="range" id="quality" min="50" max="95" step="1" value="92">
+            <span class="unit" id="qVal" style="min-width:56px">92</span>
+          </div>
+        </div>
+
+        <div class="row" id="fpsRow">
+          <label>帧率</label>
+          <div class="ctrl">
+            <input type="range" id="fps" min="5" max="30" step="1" value="12">
+            <span class="unit" id="fpsVal" style="min-width:56px">12 fps</span>
+          </div>
+        </div>
+
+        <div class="row" id="rangeRow">
+          <label>截取区间</label>
+          <div class="ctrl">
+            <input type="number" id="t0" step="0.1" min="0" value="0">
+            <span class="unit">~</span>
+            <input type="number" id="t1" step="0.1" min="0" value="0">
+            <button class="btn small" id="full">整段</button>
+          </div>
+        </div>
+
+        <div class="row" id="colorsRow">
+          <label>颜色数</label>
+          <div class="ctrl">
+            <select id="colors">
+              <option value="256">256 色（画质最好）</option>
+              <option value="128">128 色</option>
+              <option value="64">64 色（体积更小）</option>
+              <option value="32">32 色</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="checks" id="checksBox">
+          <label id="lbDither"><input type="checkbox" id="dither" checked> 抖动（减少色块）</label>
+          <label id="lbSmart"><input type="checkbox" id="smart" checked> 智能压缩（只存变化区域）</label>
+          <label id="lbPing"><input type="checkbox" id="pingpong"> 来回播放</label>
+          <label id="lbLoop"><input type="checkbox" id="loop" checked> 循环播放</label>
+        </div>
+
+        <div class="est" id="est"></div>
+
+        <div class="btnrow">
+          <button class="btn primary" id="go">开始转换</button>
+          <button class="btn" id="cancelBtn" style="display:none">取消</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 右：预览 + 结果 -->
+    <div>
+      <div class="card">
+        <h2>视频预览</h2>
+        <div class="stage"><video id="video" playsinline muted preload="auto" controls></video></div>
+        <div class="meta" id="meta">尚未选择文件</div>
+      </div>
+
+      <div class="card" id="progCard" style="display:none">
+        <h2>处理进度</h2>
+        <div class="bar"><i id="bar"></i></div>
+        <div class="meta" id="progTxt">准备中…</div>
+      </div>
+
+      <div class="card" id="resultCard" style="display:none">
+        <h2>转换结果<span class="tag" id="rcount">0</span></h2>
+        <div class="thumbs" id="thumbs"></div>
+        <div class="meta" id="outMeta"></div>
+        <div class="btnrow" style="margin-top:12px">
+          <a class="btn primary" id="dlAll" download style="display:none">下载全部（ZIP）</a>
+          <button class="btn" id="again">清空结果</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (s) { return document.querySelector(s); };
+  var fileInput = $('#file'), drop = $('#drop'), video = $('#video');
+  var panel = $('#panel'), metaEl = $('#meta'), estEl = $('#est');
+  var longEl = $('#long'), fpsEl = $('#fps'), fpsVal = $('#fpsVal');
+  var t0El = $('#t0'), t1El = $('#t1'), colorsEl = $('#colors');
+  var ditherEl = $('#dither'), pingpongEl = $('#pingpong'), loopEl = $('#loop'), smartEl = $('#smart');
+  var fmtEl = $('#fmt'), stillRow = $('#stillRow'), stillEl = $('#still'), nowBtn = $('#nowBtn');
+  var qualityRow = $('#qualityRow'), qualityEl = $('#quality'), qVal = $('#qVal');
+  var fpsRow = $('#fpsRow'), rangeRow = $('#rangeRow'), colorsRow = $('#colorsRow');
+  var lbDither = $('#lbDither'), lbSmart = $('#lbSmart'), lbPing = $('#lbPing'), lbLoop = $('#lbLoop');
+  var goBtn = $('#go'), cancelBtn = $('#cancelBtn');
+  var progCard = $('#progCard'), barEl = $('#bar'), progTxt = $('#progTxt');
+  var listCard = $('#listCard'), flistEl = $('#flist'), fcountEl = $('#fcount');
+  var addBtn = $('#addBtn'), clearBtn = $('#clearBtn');
+  var resultCard = $('#resultCard'), thumbsEl = $('#thumbs'), outMeta = $('#outMeta');
+  var rcountEl = $('#rcount'), dlAll = $('#dlAll');
+
+  // files: [{name,size,url,dur,vw,vh,status,blob,outSize,err,thumbURL,nameOut}]
+  var state = {
+    url: null, size: 0, dur: 0, vw: 0, vh: 0, busy: false,
+    files: [], cur: -1, probing: false, batch: false, cancel: false, zipURL: null, notice: 0
+  };
+
+  /* ---------- 工具函数 ---------- */
+  function fmtSize(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+    return (b / 1048576).toFixed(2) + ' MB';
+  }
+  function setProgress(p, text) {
+    barEl.style.width = Math.max(0, Math.min(100, p * 100)) + '%';
+    if (text) progTxt.textContent = text;
+  }
+  function yieldUI() {
+    return new Promise(function (r) { setTimeout(r, 0); });
+  }
+
+  /* ---------- 文件选择（支持多选 / 拖拽多个） ---------- */
+  drop.addEventListener('click', function () { if (!state.busy) fileInput.click(); });
+  addBtn.addEventListener('click', function () { if (!state.busy) fileInput.click(); });
+  drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
+  drop.addEventListener('drop', function (e) {
+    e.preventDefault(); drop.classList.remove('over');
+    if (state.busy) return;
+    if (e.dataTransfer.files && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener('change', function (e) {
+    if (e.target.files && e.target.files.length) addFiles(e.target.files);
+    fileInput.value = '';   // 允许再次选择同一批文件
+  });
+
+  function isVideo(f) {
+    return /^video\//i.test(f.type) || /\.(mp4|webm|mov|m4v|avi|mkv|ogv)$/i.test(f.name);
+  }
+
+  // 逐个探测元数据（视频元素只有一个，串行读取）
+  function probeFile(f) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(f);
+      var done = false, timer = null;
+      function cleanup() {
+        clearTimeout(timer);
+        video.removeEventListener('loadedmetadata', onOk);
+        video.removeEventListener('error', onErr);
+      }
+      function finish(meta) {
+        if (done) return; done = true; cleanup();
+        if (!meta) URL.revokeObjectURL(url);
+        resolve(meta);
+      }
+      function onOk() {
+        var vw = video.videoWidth || 0, vh = video.videoHeight || 0;
+        if (!vw || !vh) { finish(null); return; }
+        finish({
+          name: f.name, size: f.size, url: url,
+          dur: isFinite(video.duration) ? video.duration : 0,
+          vw: vw, vh: vh,
+          status: '', blob: null, outSize: 0, err: '', thumbURL: null, nameOut: ''
+        });
+      }
+      function onErr() { finish(null); }
+      timer = setTimeout(onErr, 20000);
+      video.addEventListener('loadedmetadata', onOk);
+      video.addEventListener('error', onErr);
+      video.muted = true;
+      video.src = url;
+      video.load();
+    });
+  }
+
+  async function addFiles(list) {
+    var arr = Array.prototype.slice.call(list).filter(isVideo);
+    if (!arr.length) {
+      metaEl.textContent = '没有识别到视频文件（支持 MP4 / WebM / MOV 等）';
+      metaEl.className = 'meta err';
+      return;
+    }
+    metaEl.className = 'meta';
+    metaEl.textContent = '正在读取 ' + arr.length + ' 个文件…';
+    state.notice = 0;
+    state.probing = true;
+    var added = 0, bad = 0;
+    for (var i = 0; i < arr.length; i++) {
+      var m = await probeFile(arr[i]);
+      if (m) { state.files.push(m); added++; } else { bad++; }
+      await yieldUI();
+    }
+    state.probing = false;
+    if (!added) {
+      metaEl.textContent = '这些视频都读不出画面，建议转成 MP4（H.264）后再试';
+      metaEl.className = 'meta err';
+      return;
+    }
+    state.notice = bad;
+    setPreview(state.cur < 0 ? state.files.length - added : state.cur);   // 首次加入时预览新加入的第一个
+    renderList();
+    if (state.files.length > 1 && (parseInt(longEl.value, 10) || 0) < 1000) longEl.value = 1000;
+    panel.style.display = '';
+    syncMode();
+    updateEst();
+  }
+
+  // 统一写预览信息（附带未通过的提示，避免被后续 loadedmetadata 覆盖）
+  function paintMeta(text) {
+    metaEl.className = 'meta';
+    metaEl.textContent = text + (state.notice ? '（另有 ' + state.notice + ' 个文件无法解码，已跳过）' : '');
+  }
+
+  function setPreview(i) {
+    var f = state.files[i];
+    if (!f) return;
+    state.cur = i;
+    state.url = f.url; state.size = f.size;
+    state.dur = f.dur; state.vw = f.vw; state.vh = f.vh;
+    if (video.src !== f.url) { video.src = f.url; }
+    paintMeta(f.name + ' · ' + f.vw + '×' + f.vh + ' · ' +
+      f.dur.toFixed(2) + 's · ' + fmtSize(f.size));
+    renderList();
+    updateEst();
+  }
+
+  function renderList() {
+    listCard.style.display = state.files.length ? '' : 'none';
+    fcountEl.textContent = state.files.length;
+    flistEl.innerHTML = '';
+    state.files.forEach(function (f, i) {
+      var d = document.createElement('div');
+      d.className = 'fitem' + (i === state.cur ? ' on' : '');
+      d.title = f.name;
+      var nm = document.createElement('span');
+      nm.className = 'nm'; nm.textContent = f.name;
+      var inf = document.createElement('span');
+      inf.className = 'inf'; inf.textContent = f.vw + '×' + f.vh + ' · ' + f.dur.toFixed(1) + 's';
+      var st = document.createElement('span');
+      if (f.status === 'ok') { st.className = 'st ok'; st.textContent = fmtSize(f.outSize); }
+      else if (f.status === 'err') { st.className = 'st err'; st.textContent = '失败'; }
+      else if (f.status === 'run') { st.className = 'st run'; st.textContent = '处理中'; }
+      else { st.className = 'st'; st.textContent = '待处理'; }
+      var x = document.createElement('button');
+      x.className = 'x'; x.textContent = '×'; x.title = '移除';
+      d.appendChild(nm); d.appendChild(inf); d.appendChild(st); d.appendChild(x);
+      d.addEventListener('click', function (e) {
+        if (state.busy) return;
+        if (e.target === x) { removeFile(i); return; }
+        setPreview(i);
+      });
+      flistEl.appendChild(d);
+    });
+  }
+
+  function releaseFile(f) {
+    if (f.url) { URL.revokeObjectURL(f.url); f.url = null; }
+    if (f.thumbURL) { URL.revokeObjectURL(f.thumbURL); f.thumbURL = null; }
+    f.blob = null;
+  }
+
+  function removeFile(i) {
+    var f = state.files[i];
+    if (!f) return;
+    releaseFile(f);
+    state.files.splice(i, 1);
+    if (state.cur > i) state.cur--;
+    else if (state.cur === i) state.cur = Math.min(i, state.files.length - 1);
+    if (state.files.length) {
+      if (state.cur < 0) state.cur = 0;
+      setPreview(state.cur);
+    } else {
+      state.cur = -1;
+      listCard.style.display = 'none';
+      panel.style.display = 'none';
+      metaEl.className = 'meta';
+      metaEl.textContent = '尚未选择文件';
+      clearResults();
+    }
+    renderList();
+    syncMode();
+  }
+
+  clearBtn.addEventListener('click', function () {
+    if (state.busy) return;
+    state.files.forEach(releaseFile);
+    state.files = []; state.cur = -1; state.url = null; state.notice = 0;
+    state.vw = state.vh = state.dur = 0;
+    video.removeAttribute('src'); video.load();
+    listCard.style.display = 'none';
+    panel.style.display = 'none';
+    metaEl.className = 'meta';
+    metaEl.textContent = '尚未选择文件';
+    clearResults();
+    renderList();
+  });
+
+  video.addEventListener('loadedmetadata', function () {
+    state.dur = isFinite(video.duration) ? video.duration : 0;
+    state.vw = video.videoWidth || 0;
+    state.vh = video.videoHeight || 0;
+    if (state.probing || state.batch) return;   // 批量探测/转换期间由各自流程接管
+    if (!state.vw || !state.vh) {
+      metaEl.textContent = '无法读取视频尺寸，换一个格式试试（推荐 MP4 / H.264）';
+      metaEl.className = 'meta err';
+      return;
+    }
+    var end = Math.min(state.dur, 10);
+    t0El.value = '0';
+    t1El.value = end.toFixed(2);
+    t1El.max = state.dur.toFixed(2);
+    stillEl.value = '0';
+    stillEl.max = state.dur.toFixed(2);
+    // 批量时不按单个文件下调长边（默认保持 1000，各文件再按自身分辨率缩放）
+    if (state.files.length <= 1) longEl.value = suggestLong();
+    syncMode();
+    paintMeta('分辨率 ' + state.vw + '×' + state.vh +
+      ' · 时长 ' + state.dur.toFixed(2) + 's · ' + fmtSize(state.size));
+    panel.style.display = '';
+    updateEst();
+  });
+  video.addEventListener('error', function () {
+    metaEl.textContent = '浏览器无法解码这个视频，建议转成 MP4（H.264）后再试';
+    metaEl.className = 'meta err';
+  });
+
+  /* ---------- 参数联动 ---------- */
+  $('#chips').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    var l = parseInt(b.getAttribute('data-l'), 10);
+    longEl.value = l === 0 ? Math.max(state.vw, state.vh) : Math.min(l, Math.max(state.vw, state.vh));
+    updateEst();
+  });
+  fpsEl.addEventListener('input', function () { fpsVal.textContent = fpsEl.value + ' fps'; updateEst(); });
+  qualityEl.addEventListener('input', function () { qVal.textContent = qualityEl.value; updateEst(); });
+  fmtEl.addEventListener('change', function () { syncMode(); updateEst(); });
+  nowBtn.addEventListener('click', function () {
+    stillEl.value = Math.min(video.currentTime || 0, state.dur).toFixed(2);
+    updateEst();
+  });
+  [longEl, t0El, t1El, colorsEl, ditherEl, smartEl, pingpongEl, stillEl, qualityEl].forEach(function (el) {
+    el.addEventListener('input', updateEst);
+    el.addEventListener('change', updateEst);
+  });
+  $('#full').addEventListener('click', function () {
+    t0El.value = '0'; t1El.value = state.dur.toFixed(2); updateEst();
+  });
+
+  // 静态图片模式：隐藏动图专属参数
+  function isStill() { return fmtEl.value !== 'gif'; }
+  function syncMode() {
+    var still = isStill();
+    stillRow.style.display = still ? '' : 'none';
+    qualityRow.style.display = fmtEl.value === 'jpg' ? '' : 'none';
+    fpsRow.style.display = still ? 'none' : '';
+    rangeRow.style.display = still ? 'none' : '';
+    colorsRow.style.display = still ? 'none' : '';
+    lbDither.style.display = still ? 'none' : '';
+    lbSmart.style.display = still ? 'none' : '';
+    lbPing.style.display = still ? 'none' : '';
+    lbLoop.style.display = still ? 'none' : '';
+    if (!state.busy) {
+      var cnt = state.files.length;
+      goBtn.textContent = (still ? '导出图片' : '开始转换') + (cnt > 1 ? '（' + cnt + ' 个）' : '');
+    }
+  }
+
+  // 默认长边 1000（原视频本身更小则不放大），保证清晰度优先
+  var LONG_DEF = 1000;
+  function suggestLong() {
+    var srcLong = Math.max(state.vw || 0, state.vh || 0);
+    if (!srcLong) return LONG_DEF;
+    return Math.min(LONG_DEF, srcLong);
+  }
+
+  // 只读取界面上的通用参数（与具体文件无关）
+  function readCommon() {
+    return {
+      long: parseInt(longEl.value, 10) || LONG_DEF,
+      fps: parseFloat(fpsEl.value) || 12,
+      t0: Math.max(0, parseFloat(t0El.value) || 0),
+      t1: parseFloat(t1El.value) || 0,
+      colors: parseInt(colorsEl.value, 10),
+      dither: ditherEl.checked, pingpong: pingpongEl.checked,
+      loop: loopEl.checked, smart: smartEl.checked,
+      fmt: fmtEl.value,
+      stillT: Math.max(0, parseFloat(stillEl.value) || 0),
+      quality: (parseInt(qualityEl.value, 10) || 92) / 100
+    };
+  }
+
+  // 按某个视频自身的分辨率 / 时长换算实际参数
+  function calcParams(c, vw, vh, dur) {
+    // 输入的是「长边」，再按原始比例换算宽高（不会放大超过原分辨率）
+    var srcLong = Math.max(vw || c.long, vh || 0);
+    var scale = Math.min(1, c.long / srcLong);
+    var w = Math.max(2, Math.round(vw * scale / 2) * 2);
+    var h = Math.max(2, Math.round(vh * scale / 2) * 2);
+    var t0 = Math.max(0, c.t0);
+    var t1 = c.t1 > t0 ? Math.min(c.t1, dur) : dur;   // 批量时按各自时长裁剪
+    if (t1 < t0) t1 = t0;
+    return {
+      w: w, h: h, fps: c.fps, t0: t0, t1: t1,
+      colors: c.colors, dither: c.dither, pingpong: c.pingpong,
+      loop: c.loop, smart: c.smart, fmt: c.fmt,
+      stillT: Math.max(0, Math.min(c.stillT, dur || c.stillT)),
+      quality: c.quality
+    };
+  }
+
+  function readParams() {
+    return calcParams(readCommon(), state.vw, state.vh, state.dur);
+  }
+
+  function updateEst() {
+    if (!state.vw) return;
+    var p = readParams();
+    var rough = 0, html = '';
+    if (p.fmt !== 'gif') {
+      var perImg = p.fmt === 'png' ? 2.2 : (0.15 + p.quality * 0.34);
+      rough = p.w * p.h * perImg;
+      html = '输出尺寸 <b>' + p.w + '×' + p.h + '</b> · 取第 <b>' + p.stillT.toFixed(2) +
+        's</b> 的画面<br>格式 <b>' + (p.fmt === 'png' ? 'PNG（无损全彩）' : 'JPG ' + Math.round(p.quality * 100) + '%') +
+        '</b> · 预估体积 <b>≈ ' + fmtSize(rough) + '</b>';
+    } else {
+      var n = Math.max(1, Math.round((p.t1 - p.t0) * p.fps));
+      if (p.pingpong && n > 2) n = n * 2 - 2;
+      var perPx = p.dither ? 0.65 : 0.55;
+      rough = n * p.w * p.h * perPx;
+      html = '输出尺寸 <b>' + p.w + '×' + p.h + '</b> · 时长 <b>' + (p.t1 - p.t0).toFixed(2) +
+        's</b> · 帧数约 <b>' + n + '</b><br>预估体积 <b>≈ ' + fmtSize(rough) + '</b>' +
+        (p.smart ? '（画面静止部分越多，实际越小）' : '');
+      var px = n * p.w * p.h;
+      if (px > 60e6) html += '<br><span class="warn">画面数据量大，处理会慢一些</span>';
+      if (rough > 8 * 1048576) html += '<br><span class="warn">体积偏大，建议调小尺寸 / 降低帧率 / 关闭抖动</span>';
+    }
+    var cnt = state.files.length;
+    if (cnt > 1) {
+      html += '<br>批量 <b>' + cnt + '</b> 个文件（当前预览第 ' + (state.cur + 1) +
+        ' 个）· 预估合计 <b>≈ ' + fmtSize(rough * cnt) + '</b>';
+    }
+    estEl.innerHTML = html;
+  }
+
+  /* ---------- 抽帧 ---------- */
+  var canvas = document.createElement('canvas');
+  var ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  // seek 不依赖页面渲染：切后台、最小化、视频滚出视口都能正常工作
+  function seekTo(t) {
+    return new Promise(function (resolve) {
+      // 已经停在这个时刻：不会再触发 seeked 事件，画面本身就是该帧
+      if (Math.abs(video.currentTime - t) < 5e-3 && video.readyState >= 2) { resolve(); return; }
+      var done = false, timer = null;
+      function finish() {
+        if (done) return; done = true;
+        if (timer) clearTimeout(timer);
+        video.removeEventListener('seeked', finish);
+        video.removeEventListener('error', finish);
+        resolve();
+      }
+      timer = setTimeout(finish, 2500);
+      video.addEventListener('seeked', finish);
+      video.addEventListener('error', finish);
+      try { video.currentTime = t; } catch (e) { finish(); }
+    });
+  }
+
+  function waitReady() {
+    return new Promise(function (resolve) {
+      if (video.readyState >= 2) { resolve(); return; }
+      var done = false;
+      function finish() {
+        if (done) return; done = true;
+        video.removeEventListener('canplay', finish);
+        video.removeEventListener('loadeddata', finish);
+        resolve();
+      }
+      setTimeout(finish, 8000);
+      video.addEventListener('canplay', finish);
+      video.addEventListener('loadeddata', finish);
+    });
+  }
+
+  function grab(p, samples, step) {
+    ctx.drawImage(video, 0, 0, p.w, p.h);
+    var data = ctx.getImageData(0, 0, p.w, p.h).data;
+    var n = p.w * p.h;
+    for (var q = 0; q < n; q += step) {
+      var i = q * 4;
+      samples.push((data[i] << 16) | (data[i + 1] << 8) | data[i + 2]);
+    }
+    return data;
+  }
+
+  // 逐帧 seek 抓帧：不依赖播放与渲染，页面切后台也能继续
+  async function captureFrames(p, samples, step, onFrame) {
+    var frames = [];
+    video.pause();
+    await waitReady();
+    var total = Math.max(1, Math.round((p.t1 - p.t0) * p.fps));
+    var interval = (p.t1 - p.t0) / total;
+    for (var i = 0; i < total; i++) {
+      var t = p.t0 + i * interval;
+      if (t > p.t1) t = p.t1;
+      await seekTo(t);
+      frames.push(grab(p, samples, step));
+      onFrame(frames.length, (i + 1) / total);
+      if (i % 5 === 4) await yieldUI();   // 低频让出主线程，避免后台标签节流拖慢
+    }
+    return frames;
+  }
+
+  /* ---------- 调色板：中位切分 ---------- */
+  function makeBox(arr, start, end) {
+    var rmin = 255, rmax = 0, gmin = 255, gmax = 0, bmin = 255, bmax = 0;
+    for (var i = start; i < end; i++) {
+      var c = arr[i];
+      var r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+      if (r < rmin) rmin = r; if (r > rmax) rmax = r;
+      if (g < gmin) gmin = g; if (g > gmax) gmax = g;
+      if (b < bmin) bmin = b; if (b > bmax) bmax = b;
+    }
+    var dr = rmax - rmin, dg = gmax - gmin, db = bmax - bmin;
+    var ch, range;
+    if (dr >= dg && dr >= db) { ch = 16; range = dr; }
+    else if (dg >= db) { ch = 8; range = dg; }
+    else { ch = 0; range = db; }
+    return { start: start, end: end, count: end - start, range: range, ch: ch };
+  }
+
+  function buildPalette(arr, maxColors) {
+    var total = arr.length;
+    if (total === 0) return { pal: new Uint8Array([0, 0, 0, 0, 0, 0]), n: 2 };
+    var boxes = [makeBox(arr, 0, total)];
+    while (boxes.length < maxColors) {
+      var bi = -1, best = 0;
+      for (var i = 0; i < boxes.length; i++) {
+        if (boxes[i].count <= 1 || boxes[i].range === 0) continue;
+        if (boxes[i].range > best) { best = boxes[i].range; bi = i; }
+      }
+      if (bi === -1) break;
+      var b = boxes[bi];
+      var sub = arr.subarray(b.start, b.end);
+      var shift = b.ch;
+      sub.sort(function (x, y) { return ((x >> shift) & 255) - ((y >> shift) & 255); });
+      var mid = (b.start + b.end) >> 1;
+      if (mid <= b.start || mid >= b.end) break;
+      boxes.splice(bi, 1, makeBox(arr, b.start, mid), makeBox(arr, mid, b.end));
+    }
+    var palN = boxes.length;
+    var bits = Math.max(1, Math.ceil(Math.log(Math.max(2, palN)) / Math.LN2));
+    var gct = 1 << bits;
+    var pal = new Uint8Array(gct * 3);
+    for (var k = 0; k < boxes.length; k++) {
+      var bx = boxes[k], sr = 0, sg = 0, sb = 0, cnt = bx.end - bx.start;
+      for (var j = bx.start; j < bx.end; j++) {
+        var c = arr[j];
+        sr += (c >> 16) & 255; sg += (c >> 8) & 255; sb += c & 255;
+      }
+      pal[k * 3] = Math.round(sr / cnt);
+      pal[k * 3 + 1] = Math.round(sg / cnt);
+      pal[k * 3 + 2] = Math.round(sb / cnt);
+    }
+    return { pal: pal, n: palN };
+  }
+
+  /* ---------- 最近色查找表（6-6-6） ---------- */
+  function buildLUT(pal, n) {
+    var lut = new Uint8Array(1 << 18);
+    var pr = new Float32Array(n), pg = new Float32Array(n), pb = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      pr[i] = pal[i * 3]; pg[i] = pal[i * 3 + 1]; pb[i] = pal[i * 3 + 2];
+    }
+    for (var r = 0; r < 64; r++) {
+      var R = r * 4 + 2;
+      for (var g = 0; g < 64; g++) {
+        var G = g * 4 + 2;
+        var base = (r << 12) | (g << 6);
+        for (var b = 0; b < 64; b++) {
+          var B = b * 4 + 2;
+          var best = 0, bd = Infinity;
+          for (var i2 = 0; i2 < n; i2++) {
+            var dr = pr[i2] - R, dg = pg[i2] - G, db = pb[i2] - B;
+            var d = dr * dr * 0.299 + dg * dg * 0.587 + db * db * 0.114;
+            if (d < bd) { bd = d; best = i2; }
+          }
+          lut[base | b] = best;
+        }
+      }
+    }
+    return lut;
+  }
+
+  /* ---------- 量化（可选 Floyd–Steinberg 抖动） ---------- */
+  function quantize(rgba, w, h, pal, palN, lut, dither) {
+    var out = new Uint8Array(w * h);
+    if (!dither) {
+      for (var p = 0, i = 0; p < out.length; p++, i += 4) {
+        out[p] = lut[((rgba[i] >> 2) << 12) | ((rgba[i + 1] >> 2) << 6) | (rgba[i + 2] >> 2)];
+      }
+      return out;
+    }
+    var pr = new Float32Array(palN), pg = new Float32Array(palN), pb = new Float32Array(palN);
+    for (var c = 0; c < palN; c++) { pr[c] = pal[c * 3]; pg[c] = pal[c * 3 + 1]; pb[c] = pal[c * 3 + 2]; }
+    var buf = new Float32Array(w * h * 3);
+    var n = w * h;
+    for (var q = 0, j = 0; q < n; q++, j += 4) {
+      buf[q * 3] = rgba[j]; buf[q * 3 + 1] = rgba[j + 1]; buf[q * 3 + 2] = rgba[j + 2];
+    }
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var pi = y * w + x, k = pi * 3;
+        var r = buf[k], g = buf[k + 1], b = buf[k + 2];
+        if (r < 0) r = 0; else if (r > 255) r = 255;
+        if (g < 0) g = 0; else if (g > 255) g = 255;
+        if (b < 0) b = 0; else if (b > 255) b = 255;
+        var idx = lut[(((r | 0) >> 2) << 12) | (((g | 0) >> 2) << 6) | ((b | 0) >> 2)];
+        out[pi] = idx;
+        var er = r - pr[idx], eg = g - pg[idx], eb = b - pb[idx];
+        var t;
+        if (x + 1 < w) {
+          t = k + 3;
+          buf[t] += er * 0.4375; buf[t + 1] += eg * 0.4375; buf[t + 2] += eb * 0.4375;
+        }
+        if (y + 1 < h) {
+          if (x > 0) {
+            t = k + (w - 1) * 3;
+            buf[t] += er * 0.1875; buf[t + 1] += eg * 0.1875; buf[t + 2] += eb * 0.1875;
+          }
+          t = k + w * 3;
+          buf[t] += er * 0.3125; buf[t + 1] += eg * 0.3125; buf[t + 2] += eb * 0.3125;
+          if (x + 1 < w) {
+            t = k + (w + 1) * 3;
+            buf[t] += er * 0.0625; buf[t + 1] += eg * 0.0625; buf[t + 2] += eb * 0.0625;
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  /* ---------- GIF 编码 ---------- */
+  function ByteBuffer(cap) {
+    this.buf = new Uint8Array(cap || 1 << 20);
+    this.len = 0;
+  }
+  ByteBuffer.prototype.ensure = function (n) {
+    if (this.len + n <= this.buf.length) return;
+    var cap = this.buf.length;
+    while (cap < this.len + n) cap *= 2;
+    var nb = new Uint8Array(cap);
+    nb.set(this.buf.subarray(0, this.len));
+    this.buf = nb;
+  };
+  ByteBuffer.prototype.byte = function (v) { this.ensure(1); this.buf[this.len++] = v & 255; };
+  ByteBuffer.prototype.u16 = function (v) { this.ensure(2); this.buf[this.len++] = v & 255; this.buf[this.len++] = (v >> 8) & 255; };
+  ByteBuffer.prototype.bytes = function (arr, n) {
+    n = n === undefined ? arr.length : n;
+    this.ensure(n);
+    this.buf.set(arr.length === n ? arr : arr.subarray(0, n), this.len);
+    this.len += n;
+  };
+  ByteBuffer.prototype.str = function (s) {
+    for (var i = 0; i < s.length; i++) this.byte(s.charCodeAt(i));
+  };
+
+  // 共享字典（用版本号重置，避免每次 clear 都清 4M 数组）
+  var dictCode = new Int32Array(4096 * 256);
+  var dictVer = new Int32Array(4096 * 256);
+  var dictVersion = 0;
+
+  function lzwEncode(minCodeSize, indices) {
+    var clearCode = 1 << minCodeSize;
+    var eoiCode = clearCode + 1;
+    var nextCode = eoiCode + 1;
+    var curCodeSize = minCodeSize + 1;
+    var curShift = 0, cur = 0;
+    var out = new Uint8Array(Math.max(4096, indices.length));
+    var outLen = 0;
+
+    function push(v) {
+      if (outLen >= out.length) {
+        var nb = new Uint8Array(out.length * 2);
+        nb.set(out);
+        out = nb;
+      }
+      out[outLen++] = v;
+    }
+    function emit(code) {
+      cur |= code << curShift;
+      curShift += curCodeSize;
+      while (curShift >= 8) {
+        push(cur & 255);
+        cur >>= 8;
+        curShift -= 8;
+      }
+    }
+
+    dictVersion++;
+    emit(clearCode);
+    var n = indices.length;
+    if (n === 0) { emit(eoiCode); if (curShift > 0) push(cur & 255); return { out: out, len: outLen }; }
+
+    var ib = indices[0];
+    for (var i = 1; i < n; i++) {
+      var k = indices[i];
+      var key = (ib << 8) | k;
+      if (dictVer[key] === dictVersion) { ib = dictCode[key]; continue; }
+      dictVer[key] = dictVersion;
+      dictCode[key] = nextCode;
+      nextCode++;
+      emit(ib);
+      if (nextCode > 4095) {
+        emit(clearCode);
+        dictVersion++;
+        nextCode = eoiCode + 1;
+        curCodeSize = minCodeSize + 1;
+      } else if (nextCode > (1 << curCodeSize)) {
+        curCodeSize++;
+      }
+      ib = k;
+    }
+    emit(ib);
+    emit(eoiCode);
+    if (curShift > 0) push(cur & 255);
+    return { out: out, len: outLen };
+  }
+
+  // 取子区域索引（用于只写入变化区域）
+  function subRect(src, w, x, y, rw, rh) {
+    var out = new Uint8Array(rw * rh);
+    for (var j = 0; j < rh; j++) {
+      var s = (y + j) * w + x;
+      out.set(src.subarray(s, s + rw), j * rw);
+    }
+    return out;
+  }
+
+  // 与上一帧的差异矩形，完全相同返回 null
+  function diffRect(cur, prev, w, h) {
+    var minX = w, minY = h, maxX = -1, maxY = -1;
+    for (var y = 0; y < h; y++) {
+      var row = y * w;
+      for (var x = 0; x < w; x++) {
+        if (cur[row + x] !== prev[row + x]) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) return null;
+    return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+  }
+
+  // 只写入变化区域（disposal=1，未覆盖的部分沿用上一帧）
+  function buildFrameList(indices, w, h, delayCs, optimize) {
+    var list = [];
+    for (var i = 0; i < indices.length; i++) {
+      if (i === 0 || !optimize) {
+        list.push({ data: indices[i], x: 0, y: 0, w: w, h: h, delay: delayCs });
+        continue;
+      }
+      var r = diffRect(indices[i], indices[i - 1], w, h);
+      if (!r) {                                   // 与上一帧完全一致：跳过，延时累加
+        if (list.length) list[list.length - 1].delay = Math.min(65535, list[list.length - 1].delay + delayCs);
+        continue;
+      }
+      if (r.w * r.h > 0.72 * w * h) {
+        list.push({ data: indices[i], x: 0, y: 0, w: w, h: h, delay: delayCs });
+      } else {
+        list.push({ data: subRect(indices[i], w, r.x, r.y, r.w, r.h), x: r.x, y: r.y, w: r.w, h: r.h, delay: delayCs });
+      }
+    }
+    if (!list.length) list.push({ data: indices[0], x: 0, y: 0, w: w, h: h, delay: delayCs });
+    return list;
+  }
+
+  // frames: [{data,x,y,w,h,delay}]
+  function encodeGIF(frames, w, h, pal, palN, loop) {
+    var bits = Math.max(1, Math.ceil(Math.log(Math.max(2, palN)) / Math.LN2));
+    var gct = 1 << bits;
+    var minCodeSize = Math.max(2, bits);
+    var bb = new ByteBuffer(Math.max(1 << 20, w * h));
+
+    bb.str('GIF89a');
+    bb.u16(w); bb.u16(h);
+    bb.byte(0x80 | (7 << 4) | (bits - 1));   // 全局色表 + 256 级
+    bb.byte(0);                               // 背景色索引
+    bb.byte(0);                               // 像素宽高比
+    var colorTable = new Uint8Array(gct * 3);
+    colorTable.set(pal.subarray(0, Math.min(pal.length, gct * 3)));
+    bb.bytes(colorTable);
+
+    // Netscape 循环扩展
+    bb.byte(0x21); bb.byte(0xFF); bb.byte(0x0B);
+    bb.str('NETSCAPE2.0');
+    bb.byte(0x03); bb.byte(0x01);
+    bb.u16(loop ? 0 : 1);
+    bb.byte(0x00);
+
+    for (var f = 0; f < frames.length; f++) {
+      var fr = frames[f];
+      // 图形控制扩展
+      bb.byte(0x21); bb.byte(0xF9); bb.byte(0x04);
+      bb.byte(0x04);          // disposal = 1（保留上一帧，未覆盖区域继续显示）
+      bb.u16(fr.delay);
+      bb.byte(0); bb.byte(0);
+      // 图像描述符
+      bb.byte(0x2C);
+      bb.u16(fr.x); bb.u16(fr.y); bb.u16(fr.w); bb.u16(fr.h);
+      bb.byte(0x00);
+      // LZW 数据
+      bb.byte(minCodeSize);
+      var res = lzwEncode(minCodeSize, fr.data);
+      var pos = 0;
+      while (pos < res.len) {
+        var chunk = Math.min(255, res.len - pos);
+        bb.byte(chunk);
+        bb.bytes(res.out.subarray(pos, pos + chunk));
+        pos += chunk;
+      }
+      bb.byte(0x00);
+    }
+    bb.byte(0x3B);
+    return new Blob([bb.buf.subarray(0, bb.len)], { type: 'image/gif' });
+  }
+
+  /* ---------- 主流程（批量） ---------- */
+  goBtn.addEventListener('click', function () {
+    if (state.busy || !state.files.length) return;
+    convertAll();
+  });
+  cancelBtn.addEventListener('click', function () {
+    if (!state.busy) return;
+    state.cancel = true;
+    cancelBtn.disabled = true;
+    cancelBtn.textContent = '取消中…';
+  });
+  $('#again').addEventListener('click', function () {
+    if (state.busy) return;
+    clearResults();
+    state.files.forEach(function (f) { f.status = ''; f.err = ''; f.outSize = 0; });
+    renderList();
+  });
+
+  function clearResults() {
+    state.files.forEach(function (f) {
+      if (f.thumbURL) { URL.revokeObjectURL(f.thumbURL); f.thumbURL = null; }
+    });
+    if (state.zipURL) { URL.revokeObjectURL(state.zipURL); state.zipURL = null; }
+    thumbsEl.innerHTML = '';
+    resultCard.style.display = 'none';
+    progCard.style.display = 'none';
+  }
+
+  function baseName(name) {
+    var i = name.lastIndexOf('.');
+    return i > 0 ? name.slice(0, i) : name;
+  }
+  function safeName(s) { return s.replace(/[\\/:*?"<>|]/g, '_'); }
+
+  // 结果网格里追加一张缩略图（带单独下载）
+  function appendThumb(f) {
+    var url = URL.createObjectURL(f.blob);
+    f.thumbURL = url;
+    var d = document.createElement('div');
+    d.className = 'thumb';
+    var a = document.createElement('a');
+    a.className = 'tp'; a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.title = '点击放大查看';
+    var img = document.createElement('img');
+    img.src = url; img.alt = f.nameOut;
+    a.appendChild(img);
+    var tm = document.createElement('div');
+    tm.className = 'tm';
+    var b = document.createElement('b');
+    b.textContent = f.nameOut; b.title = f.nameOut;
+    var sp = document.createElement('span');
+    sp.textContent = f.outW + '×' + f.outH + ' · ' + fmtSize(f.outSize);
+    tm.appendChild(b); tm.appendChild(sp);
+    var dl = document.createElement('a');
+    dl.className = 'dl'; dl.href = url; dl.textContent = '下载';
+    dl.setAttribute('download', f.nameOut);
+    d.appendChild(a); d.appendChild(tm); d.appendChild(dl);
+    thumbsEl.appendChild(d);
+  }
+
+  function canvasToBlob(type, q) {
+    return new Promise(function (resolve) {
+      canvas.toBlob(function (b) { resolve(b); }, type, q);
+    });
+  }
+
+  /* ---------- ZIP 打包（store 模式，纯本地、零依赖） ---------- */
+  var CRC_TABLE = null;
+  function crcTable() {
+    if (CRC_TABLE) return CRC_TABLE;
+    var t = new Uint32Array(256);
+    for (var i = 0; i < 256; i++) {
+      var c = i;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    CRC_TABLE = t;
+    return t;
+  }
+  function crc32(t, buf) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < buf.length; i++) c = t[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  async function makeZip(items) {
+    var tb = crcTable();
+    var parts = [], central = [], offset = 0;
+    for (var i = 0; i < items.length; i++) {
+      var nameBytes = new TextEncoder().encode(items[i].name);
+      var data = new Uint8Array(await items[i].blob.arrayBuffer());
+      var crc = crc32(tb, data);
+
+      var lh = new Uint8Array(30 + nameBytes.length);
+      var lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);          // version needed
+      lv.setUint16(6, 0x0800, true);      // UTF-8 文件名
+      lv.setUint16(8, 0, true);           // 不压缩（GIF/PNG/JPG 已压缩，体积几乎不变）
+      lv.setUint16(10, 0, true);          // mod time
+      lv.setUint16(12, 0x21, true);       // mod date（固定一个合法日期）
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+
+      var ch = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);          // version made by
+      cv.setUint16(6, 20, true);          // version needed
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0x21, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+
+      parts.push(lh, data);
+      central.push(ch);
+      offset += lh.length + data.length;
+    }
+    var cdSize = 0;
+    for (var j = 0; j < central.length; j++) cdSize += central[j].length;
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, items.length, true);
+    ev.setUint16(10, items.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+    return new Blob(parts.concat(central, [eocd]), { type: 'application/zip' });
+  }
+
+  // 把某个文件载入到唯一的 video 元素（串行处理的必要步骤）
+  function loadVideo(f) {
+    return new Promise(function (resolve, reject) {
+      if (video.src === f.url && video.readyState >= 1 && video.videoWidth) { resolve(); return; }
+      var done = false, timer = null;
+      function cleanup() {
+        clearTimeout(timer);
+        video.removeEventListener('loadedmetadata', ok);
+        video.removeEventListener('error', bad);
+      }
+      function ok() {
+        if (done) return; done = true; cleanup();
+        if (video.videoWidth) resolve();
+        else reject(new Error('读不出画面尺寸'));
+      }
+      function bad() {
+        if (done) return; done = true; cleanup();
+        reject(new Error('浏览器无法解码这个视频'));
+      }
+      timer = setTimeout(bad, 20000);
+      video.addEventListener('loadedmetadata', ok);
+      video.addEventListener('error', bad);
+      video.pause();
+      video.muted = true;
+      video.src = f.url;
+      video.load();
+    });
+  }
+
+  // 单个文件的转换（静态图 / GIF 两条路径）
+  async function convertOne(f, c, onProg) {
+    await loadVideo(f);
+    var vw = video.videoWidth || f.vw;
+    var vh = video.videoHeight || f.vh;
+    var dur = isFinite(video.duration) ? video.duration : (f.dur || 0);
+    var p = calcParams(c, vw, vh, dur);
+    canvas.width = p.w; canvas.height = p.h;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, p.w, p.h);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    var t0 = performance.now();
+
+    // 静态图片：只取一帧，直接由 canvas 编码，保留全部颜色
+    if (p.fmt === 'png' || p.fmt === 'jpg') {
+      onProg(0.15, '定位画面…');
+      await waitReady();
+      await seekTo(p.stillT);
+      onProg(0.6, '导出图片…');
+      ctx.drawImage(video, 0, 0, p.w, p.h);
+      var mime = p.fmt === 'png' ? 'image/png' : 'image/jpeg';
+      var sblob = await canvasToBlob(mime, p.fmt === 'png' ? undefined : p.quality);
+      if (!sblob) throw new Error('图片导出失败，试试调小尺寸');
+      return { blob: sblob, w: p.w, h: p.h, ext: p.fmt, cost: (performance.now() - t0) / 1000 };
+    }
+
+    var estFrames = Math.max(1, Math.round((p.t1 - p.t0) * p.fps));
+    var step = Math.max(1, Math.round(estFrames * p.w * p.h / 100000));
+    var samples = [];
+    onProg(0.02, '正在抽帧…');
+    var frames = await captureFrames(p, samples, step, function (i, ratio) {
+      onProg(0.02 + ratio * 0.48, '正在抽帧… 第 ' + i + ' 帧');
+    });
+    if (!frames.length) throw new Error('没有抓到任何画面，试试调整截取区间');
+
+    onProg(0.52, '正在生成调色板…');
+    await yieldUI();
+    var arr = new Uint32Array(samples);
+    var palRes = buildPalette(arr, p.colors);
+    var lut = buildLUT(palRes.pal, palRes.n);
+    await yieldUI();
+
+    onProg(0.6, '正在量化 ' + frames.length + ' 帧…');
+    var indexed = new Array(frames.length);
+    for (var i = 0; i < frames.length; i++) {
+      indexed[i] = quantize(frames[i], p.w, p.h, palRes.pal, palRes.n, lut, p.dither);
+      frames[i] = null;
+      if (i % 3 === 0) {
+        onProg(0.6 + (i / frames.length) * 0.3, '正在量化… ' + (i + 1) + '/' + frames.length);
+        await yieldUI();
+      }
+    }
+
+    var seq = indexed;
+    if (p.pingpong && indexed.length > 2) {
+      seq = indexed.slice();
+      for (var k = indexed.length - 2; k > 0; k--) seq.push(indexed[k]);
+    }
+
+    onProg(0.92, '正在写入 GIF…');
+    await yieldUI();
+    var delayCs = Math.max(2, Math.round(100 / p.fps));
+    var list = buildFrameList(seq, p.w, p.h, delayCs, p.smart);
+    var blob = encodeGIF(list, p.w, p.h, palRes.pal, palRes.n, p.loop);
+    return { blob: blob, w: p.w, h: p.h, ext: 'gif', cost: (performance.now() - t0) / 1000, frames: seq.length };
+  }
+
+  async function convertAll() {
+    var c = readCommon();
+    var N = state.files.length;
+    if (!N) return;
+
+    state.busy = true; state.batch = true; state.cancel = false;
+    goBtn.disabled = true;
+    goBtn.textContent = '处理中…';
+    cancelBtn.style.display = '';
+    cancelBtn.disabled = false;
+    cancelBtn.textContent = '取消';
+    progCard.style.display = '';
+    progTxt.className = 'meta';
+    setProgress(0, '准备中…');
+    clearResults();
+    state.files.forEach(function (f) { f.status = ''; f.err = ''; f.outSize = 0; f.blob = null; });
+    renderList();
+
+    var tAll = performance.now();
+    var ok = 0, fail = 0, bytes = 0, used = {};
+
+    for (var i = 0; i < N; i++) {
+      if (state.cancel) break;
+      var f = state.files[i];
+      f.status = 'run';
+      renderList();
+      setProgress(i / N, '(' + (i + 1) + '/' + N + ') ' + f.name);
+      try {
+        var r = await convertOne(f, c, function (ratio, txt) {
+          var rr = Math.max(0, Math.min(1, ratio));
+          setProgress((i + rr) / N, '(' + (i + 1) + '/' + N + ') ' + f.name + ' · ' + txt);
+        });
+        f.blob = r.blob; f.outSize = r.blob.size;
+        f.outW = r.w; f.outH = r.h;
+        f.status = 'ok';
+        var base = safeName(baseName(f.name)) + '.' + r.ext;
+        if (used[base]) {
+          used[base]++;
+          base = safeName(baseName(f.name)) + '-' + used[base] + '.' + r.ext;
+        } else {
+          used[base] = 1;
+        }
+        f.nameOut = base;
+        ok++; bytes += r.blob.size;
+        appendThumb(f);
+      } catch (err) {
+        f.status = 'err';
+        f.err = (err && err.message) ? err.message : String(err);
+        fail++;
+      }
+      renderList();
+      await yieldUI();
+    }
+
+    var okFiles = state.files.filter(function (f) { return f.status === 'ok'; });
+    var cost = ((performance.now() - tAll) / 1000).toFixed(1);
+    rcountEl.textContent = okFiles.length;
+
+    if (okFiles.length) {
+      var html = (state.cancel ? '已取消 · 完成 <b>' : '完成 <b>') + okFiles.length + '</b> 个' +
+        (fail ? ' · 失败 <b>' + fail + '</b> 个' : '') +
+        ' · 总体积 <b>' + fmtSize(bytes) + '</b> · 耗时 <b>' + cost + 's</b>' +
+        (state.cancel ? '（剩余未处理）' : '');
+      var errList = state.files.filter(function (f) { return f.status === 'err'; });
+      if (errList.length) {
+        html += '<br><span class="err">失败：' + errList.map(function (f) {
+          return f.name + '（' + f.err + '）';
+        }).join('；') + '</span>';
+      }
+      outMeta.innerHTML = html;
+      resultCard.style.display = '';
+      if (okFiles.length > 1) {
+        setProgress(1, '正在打包 ZIP…');
+        await yieldUI();
+        try {
+          var zip = await makeZip(okFiles.map(function (f) { return { name: f.nameOut, blob: f.blob }; }));
+          state.zipURL = URL.createObjectURL(zip);
+          dlAll.href = state.zipURL;
+          dlAll.setAttribute('download', 'video2gif-' + okFiles.length + '个-' + Date.now() + '.zip');
+          dlAll.style.display = '';
+          outMeta.innerHTML += '<br>打包完成：<b>' + fmtSize(zip.size) + '</b>（ZIP，逐个下载也可用）';
+        } catch (e) {
+          outMeta.innerHTML += '<br><span class="err">ZIP 打包失败：' +
+            ((e && e.message) || e) + '，请用逐个下载</span>';
+          dlAll.style.display = 'none';
+        }
+      } else {
+        dlAll.style.display = 'none';
+      }
+      setProgress(1, (state.cancel ? '已取消，完成 ' : '完成 ') + okFiles.length + ' 个' +
+        (fail ? '，失败 ' + fail + ' 个' : ''));
+    } else {
+      progTxt.textContent = state.cancel ? '已取消' : '全部失败：' +
+        ((state.files[0] && state.files[0].err) ? state.files[0].err : '请检查视频格式');
+      progTxt.className = 'meta err';
+      setProgress(0, null);
+    }
+
+    state.busy = false; state.batch = false;
+    goBtn.disabled = false;
+    cancelBtn.style.display = 'none';
+    syncMode();
+  }
+})();
+</script>
+</body>
+</html>
